@@ -1,0 +1,11 @@
+**/node_modules
+frontend/dist
+backend/public
+backend/uploads
+*.db
+*.db-shm
+*.db-wal
+*.bak
+.DS_Store
+.claude
+.git

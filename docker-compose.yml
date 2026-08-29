@@ -1,0 +1,44 @@
+# SLY Atelier — Styling Studio — production compose for the Hostinger VPS.
+# Forked from Atelier Fusari's own styling-studio app (2026-08-19) — same
+# proven fal.ai render pipeline and Design/Fabric/SKU/Look/Showroom data
+# model, but a fully separate instance: own database, own uploads volume,
+# own ADMIN_PASSWORD, own FAL_KEY (fal.ai account/billing), own subdomain.
+# Nothing here is shared with the Fusari instance — see feedback memory
+# "Separate Client Properties": never share logins/data/API links across
+# different brands' apps.
+#
+# Mirrors the working reactivation-crm pattern (host-mode Traefik, expose +
+# labels, TLS via the "letsencrypt" resolver), EXCEPT: no Traefik basicauth
+# middleware here. This app has a public client-facing surface
+# (/showroom/:slug) that must stay reachable without a login — the admin
+# surface is gated in-app instead via ADMIN_PASSWORD (see
+# backend/lib/adminAuth.js). Do not add a basicauth middleware to this
+# router — it would also lock clients out of their own showroom link.
+
+services:
+  sly-styling-studio:
+    build:
+      context: .
+    container_name: sly-styling-studio
+    restart: unless-stopped
+    expose:
+      - "3004"
+    labels:
+      - traefik.enable=true
+      - "traefik.http.routers.slystylingstudio.rule=Host(`sly-studio.srv1758374.hstgr.cloud`)"
+      - traefik.http.routers.slystylingstudio.entrypoints=websecure
+      - traefik.http.routers.slystylingstudio.tls.certresolver=letsencrypt
+      - traefik.http.services.slystylingstudio.loadbalancer.server.port=3004
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - DATABASE_PATH=/data/styling.db
+      - UPLOADS_DIR=/data/uploads
+      - PORT=3004
+      - TZ=Europe/Paris
+    volumes:
+      - sly_styling_studio_data:/data
+
+volumes:
+  sly_styling_studio_data:
